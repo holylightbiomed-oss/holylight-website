@@ -31,7 +31,7 @@
 
     a { color: inherit; text-decoration: none; }
 
-    .container {@
+    .container {
       width: min(1120px, calc(100% - 32px));
       margin: 0 auto;
     }
@@ -206,6 +206,7 @@
     }
 
     .field input,
+    .field select,
     .field textarea {
       width: 100%;
       border: 1px solid #ccd3d3;
@@ -347,7 +348,7 @@
       <p class="eyebrow">HLB ORDER CENTER</p>
       <h1>產品訂購</h1>
       <p class="lead">
-        選擇需要的產品與數量，填寫機構及聯絡資料後送出訂購需求。
+        家屬／個人或機構可選擇希望詢問的產品與數量，填寫聯絡資料後送出需求。
         義光生醫收到資料後，將再與您確認訂購內容、價格、運送及出貨資訊。
       </p>
     </div>
@@ -415,6 +416,14 @@
           <div class="form-grid">
 
             <div class="field">
+              <label for="customerType">訂購人身分 *</label>
+              <select id="customerType" required>
+                <option value="institution">機構／公司</option>
+                <option value="family">家屬／個人</option>
+              </select>
+            </div>
+
+            <div class="field" id="organizationField">
               <label for="organization">機構／公司名稱 *</label>
               <input id="organization" name="organization" required>
             </div>
@@ -446,13 +455,13 @@
 
             <div class="field">
               <label for="note">備註</label>
-              <textarea id="note" name="note" placeholder="例如：希望聯絡時間、機構採購需求、發票資訊等"></textarea>
+              <textarea id="note" name="note" placeholder="例如：希望聯絡時間、配送或訂購問題。請勿填寫住民姓名、病況、診斷或其他敏感個資。"></textarea>
             </div>
 
           </div>
 
         <button class="submit-btn" type="submit">
-            送出訂購需求
+            送出產品洽詢／訂購需求
           </button>
 
          <div class="notice">
@@ -481,6 +490,27 @@ menuToggle.addEventListener('click', function () {
 });
   const params = new URLSearchParams(window.location.search);
 const product = params.get('product');
+const customerType = document.getElementById('customerType');
+const organization = document.getElementById('organization');
+const organizationField = document.getElementById('organizationField');
+let institutionName = '';
+function updateCustomerType() {
+  if (customerType.value === 'family') {
+    if (organization.value !== '個人／家屬') institutionName = organization.value;
+    organization.value = '個人／家屬';
+    organization.readOnly = true;
+    organization.required = false;
+    organizationField.style.display = 'none';
+  } else {
+    if (organization.value === '個人／家屬') organization.value = institutionName;
+    organization.readOnly = false;
+    organization.required = true;
+    organizationField.style.display = '';
+  }
+}
+customerType.value = params.get('customer') === 'family' ? 'family' : 'institution';
+customerType.addEventListener('change', updateCustomerType);
+updateCustomerType();
 
 if (product === 'mousse') {
   document.getElementById('mousseQty').value = 1;
