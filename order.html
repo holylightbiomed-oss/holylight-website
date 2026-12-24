@@ -31,7 +31,7 @@
 
     a { color: inherit; text-decoration: none; }
 
-    .container {@
+    .container {
       width: min(1120px, calc(100% - 32px));
       margin: 0 auto;
     }
@@ -206,6 +206,7 @@
     }
 
     .field input,
+    .field select,
     .field textarea {
       width: 100%;
       border: 1px solid #ccd3d3;
@@ -347,7 +348,7 @@
       <p class="eyebrow">HLB ORDER CENTER</p>
       <h1>產品訂購</h1>
       <p class="lead">
-        選擇需要的產品與數量，填寫機構及聯絡資料後送出訂購需求。
+        家屬／個人或機構可選擇希望詢問的產品與數量，填寫聯絡資料後送出需求。
         義光生醫收到資料後，將再與您確認訂購內容、價格、運送及出貨資訊。
       </p>
     </div>
@@ -362,8 +363,9 @@
         <div class="product-row">
           <img src="assets/wound-cleansing-mousse.png" alt="TAICEND 傷口保護清潔慕斯">
           <div>
-            <h3>TAICEND 傷口保護清潔慕斯</h3>
-            <p>L3-023・300ml・未滅菌</p>
+            <h3>TAICEND 傷口保護清潔慕斯（未滅菌）</h3>
+            <p>L3-023-01-C・300ml</p>
+            <p>衛部醫器製壹字第010401號</p>
           </div>
           <div class="qty">
             <label for="mousseQty">數量</label>
@@ -382,8 +384,9 @@
         <div class="product-row">
           <img src="assets/barrier-film.png" alt="TAICEND 無痛隱形保膚膜">
           <div>
-            <h3>TAICEND 無痛隱形保膚膜</h3>
-            <p>L1-006・100ml</p>
+            <h3>TAICEND 無痛隱形保膚膜（未滅菌）</h3>
+            <p>L1-006-01-C・100ml</p>
+            <p>衛部醫器製壹字第010423號</p>
           </div>
           <div class="qty">
             <label for="filmQty">數量</label>
@@ -401,11 +404,23 @@
 
         <div class="notice">
           此頁目前為訂購需求單，送出後不代表訂單已成立；實際價格、庫存、運費與出貨時間將由義光生醫確認。
+          <p>兩項產品許可證所有人及製造業者：泰陞國際科技股份有限公司<br>地址：高雄市路竹區路科二路65號1樓、69號2樓、61號2樓（南部科學園區）</p>
+          <p>消費者使用前應詳閱醫療器材說明書。</p>
+          <p>義光生醫有限公司｜新北市樹林區信和街49巷10號6樓<br>
+          販賣業藥商許可執照：新北府樹衛藥販字第6231077086號<br>諮詢專線：<a href="tel:+886286857190">02-8685-7190</a></p>
         </div>
       </section>
 
       <section class="panel">
         <h2>訂購人資料</h2>
+
+        <details class="notice" open>
+          <summary><strong>個人資料蒐集及利用告知事項</strong></summary>
+          <p>義光生醫有限公司為回覆產品洽詢及處理報價、訂購、配送與售後聯繫，蒐集您提供的姓名、電話、電子郵件、身分／機構、統一編號、地址及詢購內容等資料。</p>
+          <p>資料於上述目的所需及法令要求的期間，在臺灣與受託資訊服務提供者的服務地區，由本公司及必要的受託服務業者，以電子或其他必要方式處理及利用；非為洽詢所需，不應提供住民姓名、病況、診斷等敏感資料。</p>
+          <p>您可聯絡我們，依法請求查詢、閱覽、取得副本、補充、更正、停止蒐集、處理或利用，以及刪除個人資料：<a href="mailto:info@hlb.com.tw">info@hlb.com.tw</a> 或 <a href="tel:+886286857190">02-8685-7190</a>。</p>
+          <p>您可選擇是否提供資料；若未提供必填聯絡資料，可能無法受理詢購或回覆需求。非必填項目可留白。</p>
+        </details>
 
        <form
   id="orderForm"
@@ -415,6 +430,14 @@
           <div class="form-grid">
 
             <div class="field">
+              <label for="customerType">訂購人身分 *</label>
+              <select id="customerType" required>
+                <option value="institution">機構／公司</option>
+                <option value="family">家屬／個人</option>
+              </select>
+            </div>
+
+            <div class="field" id="organizationField">
               <label for="organization">機構／公司名稱 *</label>
               <input id="organization" name="organization" required>
             </div>
@@ -446,13 +469,13 @@
 
             <div class="field">
               <label for="note">備註</label>
-              <textarea id="note" name="note" placeholder="例如：希望聯絡時間、機構採購需求、發票資訊等"></textarea>
+              <textarea id="note" name="note" placeholder="例如：希望聯絡時間、配送或訂購問題。請勿填寫住民姓名、病況、診斷或其他敏感個資。"></textarea>
             </div>
 
           </div>
 
         <button class="submit-btn" type="submit">
-            送出訂購需求
+            送出產品洽詢／訂購需求
           </button>
 
          <div class="notice">
@@ -481,6 +504,27 @@ menuToggle.addEventListener('click', function () {
 });
   const params = new URLSearchParams(window.location.search);
 const product = params.get('product');
+const customerType = document.getElementById('customerType');
+const organization = document.getElementById('organization');
+const organizationField = document.getElementById('organizationField');
+let institutionName = '';
+function updateCustomerType() {
+  if (customerType.value === 'family') {
+    if (organization.value !== '個人／家屬') institutionName = organization.value;
+    organization.value = '個人／家屬';
+    organization.readOnly = true;
+    organization.required = false;
+    organizationField.style.display = 'none';
+  } else {
+    if (organization.value === '個人／家屬') organization.value = institutionName;
+    organization.readOnly = false;
+    organization.required = true;
+    organizationField.style.display = '';
+  }
+}
+customerType.value = params.get('customer') === 'family' ? 'family' : 'institution';
+customerType.addEventListener('change', updateCustomerType);
+updateCustomerType();
 
 if (product === 'mousse') {
   document.getElementById('mousseQty').value = 1;
